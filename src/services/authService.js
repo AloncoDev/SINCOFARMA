@@ -10,26 +10,40 @@ export { AuthError } from "./cognito";
 
 const DEMO_PASSWORD = "12345678";
 const DEMO_USER_KEY = "user";
-// a demonstração mostra a visão do farmacêutico; VITE_DEMO_PERFIL (medico, admin)
-// troca o perfil no build, para os testes de ponta a ponta e capturas de tela
-const DEMO_PERFIS = {
-  farmaceutico: { roles: ["farmaceutico"], unit: "demo" },
-  medico: { roles: ["medico"], unit: null, healthUnit: "ubs-1-asa-sul" },
-  admin: { roles: ["admin"], unit: null },
+// Contas da demonstração: uma por perfil, as mesmas pessoas que aparecem nos dados fictícios
+// (mockRepository). Na tela de entrada a pessoa escolhe o perfil, e dentro do painel pode trocar
+// sem sair (os dados do navegador continuam, então dá para seguir um atendimento de ponta a ponta:
+// a farmacêutica encaminha, o médico responde, a administração vê os números).
+// VITE_DEMO_PERFIL (medico, admin) muda o perfil já escolhido, para os testes de ponta a ponta.
+export const DEMO_CONTAS = {
+  farmaceutico: { name: "Dra. Ana Souza", crf: "CRF-DF 4192", onDuty: true, roles: ["farmaceutico"], unit: "demo" },
+  medico: { name: "Dr. Paulo Lima", crf: null, roles: ["medico"], unit: null, healthUnit: "ubs-1-asa-sul" },
+  admin: { name: "Gestor Sincofarma", crf: null, roles: ["admin"], unit: null },
 };
-const DEMO_ACCESS = DEMO_PERFIS[import.meta.env.VITE_DEMO_PERFIL] ?? DEMO_PERFIS.farmaceutico;
+export const DEMO_PERFIL_PADRAO = DEMO_CONTAS[import.meta.env.VITE_DEMO_PERFIL] ? import.meta.env.VITE_DEMO_PERFIL : "farmaceutico";
 
-export async function login(identifier, password) {
+function saveDemoUser(perfil) {
+  const user = { ...(DEMO_CONTAS[perfil] ?? DEMO_CONTAS[DEMO_PERFIL_PADRAO]) };
+  localStorage.setItem(DEMO_USER_KEY, JSON.stringify(user));
+  localStorage.setItem("token", "demo");
+  return user;
+}
+
+export async function login(identifier, password, perfil = DEMO_PERFIL_PADRAO) {
   if (AUTH_MODE === "cognito") {
     const tokens = await cognito.initiateAuth(identifier, password);
     return session.start(tokens);
   }
   await new Promise((r) => setTimeout(r, 600));
   if (password !== DEMO_PASSWORD) throw new Error("Credenciais inválidas.");
-  const user = { name: "Dra. Ana Souza", crf: "CRF-DF 4192", onDuty: true, ...DEMO_ACCESS };
-  localStorage.setItem(DEMO_USER_KEY, JSON.stringify(user));
-  localStorage.setItem("token", "demo");
-  return user;
+  return saveDemoUser(perfil);
+}
+
+/** Só na demonstração: troca de perfil sem sair (os dados do navegador ficam). */
+export function switchDemoProfile(perfil) {
+  if (AUTH_MODE !== "demo") throw new Error("A troca de perfil existe só na demonstração.");
+  if (!DEMO_CONTAS[perfil]) throw new Error(`Perfil desconhecido: ${perfil}`);
+  return saveDemoUser(perfil);
 }
 
 /** Primeiro acesso no Cognito: define a senha definitiva e entra. */
@@ -57,7 +71,10 @@ export function currentUser() {
   if (AUTH_MODE === "cognito") return session.storedUser();
   try {
     const saved = JSON.parse(localStorage.getItem(DEMO_USER_KEY));
-    return saved && typeof saved === "object" && typeof saved.name === "string" ? { ...saved, ...DEMO_ACCESS } : null;
+    if (!saved || typeof saved !== "object" || typeof saved.name !== "string") return null;
+    // a conta vem sempre da tabela acima (perfil salvo pelo nome do papel): nada de papel inventado no navegador
+    const perfil = Object.keys(DEMO_CONTAS).find((p) => saved.roles?.[0] === p) ?? DEMO_PERFIL_PADRAO;
+    return { ...DEMO_CONTAS[perfil] };
   } catch {
     return null;
   }

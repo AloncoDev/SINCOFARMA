@@ -632,3 +632,46 @@
   .login-subtitle { display: none; }
   .login-card hr { margin: 12px 0; }
 }
+
+/* ---------- demonstração: perfil com que entrar ---------- */
+.login-card .demo-perfis { border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+.login-card .demo-perfis legend {
+  padding: 0;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+.login-card .demo-perfis-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.login-card .demo-perfil {
+  --tone: #6b7280;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border: 1.5px solid var(--line, #e3e8ee);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--tone);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.login-card .demo-perfil--green { --tone: #0e9f6e; }
+.login-card .demo-perfil--blue { --tone: #1d6fd6; }
+.login-card .demo-perfil--purple { --tone: #6d4fd8; }
+.login-card .demo-perfil strong { font-size: 13px; color: #10233f; }
+.login-card .demo-perfil small { font-size: 11px; color: #6b7480; text-align: center; line-height: 1.2; }
+.login-card .demo-perfil:hover { border-color: var(--tone); }
+.login-card .demo-perfil:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+.login-card .demo-perfil.is-on {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 8%, #fff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 14%, transparent);
+}
+.login-card .demo-perfis-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.35; color: #6b7480; }
+@media (max-width: 420px) {
+  .login-card .demo-perfil small { display: none; }
+}

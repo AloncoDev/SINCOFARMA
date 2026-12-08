@@ -64,6 +64,17 @@ function Inicio() {
   return <Navigate to={user ? pendingGuide() ?? rotaInicial(user) : "/login"} replace />;
 }
 
+/** O painel em si. Na demonstração dá para trocar de perfil sem sair: a chave pelo papel
+ *  recomeça os dados carregados (unidade, listas) para o perfil novo. */
+function Painel() {
+  const { user } = useAuth();
+  return (
+    <ClinicProvider key={(user?.roles ?? []).join("+")}>
+      <AppLayout />
+    </ClinicProvider>
+  );
+}
+
 /** Quem já está logado não vê a tela de login. */
 function PublicOnly({ children }) {
   const { user } = useAuth();
@@ -118,9 +129,7 @@ export default function App() {
         <Route
           element={
             <PrivateRoute>
-              <ClinicProvider>
-                <AppLayout />
-              </ClinicProvider>
+              <Painel />
             </PrivateRoute>
           }
         >
