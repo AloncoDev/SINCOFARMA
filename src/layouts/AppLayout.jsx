@@ -9,6 +9,7 @@ import VisitDrawer from "../components/VisitDrawer";
 import Toasts from "../components/Toasts";
 import IdleWarning from "../components/IdleWarning";
 import TermsGate from "../components/TermsGate";
+import DemoProfileSwitcher from "../components/DemoProfileSwitcher";
 import { useIdleTimeout } from "../hooks/useIdleTimeout";
 import { DEMO_MODE, IDLE_MINUTES, IDLE_WARN_MS, idleTimeoutMs } from "../config/app";
 import { PAPEIS } from "../services/permissoes";
@@ -190,7 +191,11 @@ export default function AppLayout() {
             </AnimatePresence>
           </motion.label>
 
-          {/* tipo de conta: deixa claro com que perfil a pessoa está vendo o painel */}
+          {/* tipo de conta: deixa claro com que perfil a pessoa está vendo o painel.
+              Na demonstração vira um botão que troca de perfil sem sair. */}
+          {DEMO_MODE ? (
+            <DemoProfileSwitcher account={account} />
+          ) : (
           <div
             className={`account-chip account-chip--${account.tone}`}
             role="status"
@@ -209,6 +214,7 @@ export default function AppLayout() {
               <strong>{account.label}</strong>
             </span>
           </div>
+          )}
         </motion.div>
 
         {/* transição entre páginas */}

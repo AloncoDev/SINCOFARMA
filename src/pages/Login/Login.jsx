@@ -26,7 +26,12 @@ import { EASE, pulse, rise as riseBase } from "../../utils/motion";
 import { useSpotlightTilt } from "../../hooks/useSpotlightTilt";
 import { COMPLIANCE, DEMO_MODE } from "../../config/app";
 import Recuperar from "./Recuperar";
+import { PERFIS_DEMO } from "../../services/demoPerfis";
+import { DEMO_CONTAS, DEMO_PERFIL_PADRAO } from "../../services/authService";
 import "./Login.css";
+
+// nomes curtos dos perfis no seletor da demonstração
+const ROTULO_DEMO = { farmaceutico: "Farmacêutica", medico: "Médico", admin: "Administração" };
 
 // entrada escalonada de cada bloco do card (mesma linguagem do painel)
 const rise = (i) => riseBase(i, 0.35);
@@ -34,6 +39,8 @@ const rise = (i) => riseBase(i, 0.35);
 export default function Login() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  // demonstração: com que perfil entrar (farmacêutica, médico ou administração)
+  const [perfil, setPerfil] = useState(DEMO_PERFIL_PADRAO);
   const { reduced: reducedMotion } = useMotionPrefs();
   const [showPassword, setShowPassword] = useState(false);
   const [focused, setFocused] = useState(null);
@@ -136,7 +143,7 @@ export default function Login() {
       if (type === "NEW_PASSWORD_REQUIRED") await completeNewPassword(challenge, newPassword);
       else if (type === "MFA_SETUP") await finishTotpSetup(challenge, mfaCode, trustDevice);
       else if (type === "SOFTWARE_TOKEN_MFA") await answerTotp(challenge, mfaCode, trustDevice);
-      else await signIn(identifier, password);
+      else await signIn(identifier, password, perfil);
       setStatus("success");
       // a tela de entrada (logo + carregamento) abre uma vez, logo depois do login
       try {
@@ -405,6 +412,28 @@ export default function Login() {
                   </motion.div>
                 ) : (
                   <>
+                {DEMO_MODE && (
+                  <motion.fieldset className="demo-perfis" {...rise(3)}>
+                    <legend>Entrar na demonstração como</legend>
+                    <div className="demo-perfis-grid" role="radiogroup" aria-label="Perfil da demonstração">
+                      {PERFIS_DEMO.map(({ id, Icon, tone }) => (
+                        <button
+                          key={id}
+                          type="button"
+                          role="radio"
+                          aria-checked={perfil === id}
+                          className={`demo-perfil demo-perfil--${tone}${perfil === id ? " is-on" : ""}`}
+                          onClick={() => setPerfil(id)}
+                        >
+                          <Icon size={20} strokeWidth={2.1} aria-hidden="true" />
+                          <strong>{ROTULO_DEMO[id]}</strong>
+                          <small>{DEMO_CONTAS[id].name}</small>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="demo-perfis-hint">Use qualquer CRF ou CPF e a senha <b>12345678</b>. Dá para trocar de perfil depois, pelo selo no topo do painel.</p>
+                  </motion.fieldset>
+                )}
                 <motion.div {...rise(3)}>
                   <label htmlFor="identifier" className={focused === "identifier" ? "is-focused" : ""}>
                     Número do CRF-DF ou CPF

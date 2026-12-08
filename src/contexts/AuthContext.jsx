@@ -7,8 +7,16 @@ import { repository } from "../data";
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(authService.currentUser);
 
-  const signIn = useCallback(async (identifier, password) => {
-    setUser(await authService.login(identifier, password));
+  // `perfil` só vale na demonstração (farmaceutico, medico ou admin)
+  const signIn = useCallback(async (identifier, password, perfil) => {
+    setUser(await authService.login(identifier, password, perfil));
+  }, []);
+
+  /** Demonstração: troca de perfil sem sair; os dados fictícios do navegador continuam. */
+  const switchProfile = useCallback((perfil) => {
+    const novo = authService.switchDemoProfile(perfil);
+    setUser(novo);
+    return novo;
   }, []);
 
   /** Primeiro acesso (Cognito): define a nova senha a partir do desafio recebido no login. */
@@ -45,9 +53,10 @@ export function AuthProvider({ children }) {
       startTotpSetup: authService.startTotpSetup,
       finishTotpSetup,
       answerTotp,
+      switchProfile,
       mode: authService.AUTH_MODE,
     }),
-    [user, signIn, signOut, completeNewPassword, finishTotpSetup, answerTotp]
+    [user, signIn, signOut, completeNewPassword, finishTotpSetup, answerTotp, switchProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
